@@ -6,11 +6,11 @@ using Api.Infrastructure.ApiDocs;
 using Api.Infrastructure.Auth;
 using Api.Infrastructure.Messaging;
 using Api.Infrastructure.Observability;
+using Api.Infrastructure.Payments;
 using Api.Features.ProvisioningEvents;
 using Api.Features.Reconciliation;
 using Api.Features.Tenants;
 using Api.Infrastructure.Persistance;
-using Api.Protos;
 using Microsoft.EntityFrameworkCore;
 using Wolverine;
 
@@ -23,9 +23,7 @@ builder.Services.AddServiceHealthChecks<ProvisioningDbContext>();
 builder.Services.AddObservability("provisioning-service", builder.Configuration);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
-builder.Services.AddGrpcClient<Payment.PaymentClient>(o =>
-    o.Address = new Uri(builder.Configuration["PaymentService:GrpcUrl"]
-        ?? throw new InvalidOperationException("'PaymentService:GrpcUrl' is not configured.")));
+builder.Services.AddPaymentClient(builder.Configuration);
 builder.Services.AddOptions<ProvisioningOptions>()
     .Bind(builder.Configuration.GetSection(ProvisioningOptions.SectionName))
     .ValidateDataAnnotations()
